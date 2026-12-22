@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SportRutin XP</title>
+  <style>
+    /* Alap színváltozók és sötét alkalmazástéma */
+    :root {
+      --bg-app: #090d16;
+      --bg-panel: #111827;
+      --bg-card: #151e31;
+      --bg-card-hi: #1c2942;
+      --bg-input: #0c121f;
+      --line: #233049;
+      --line-strong: #374b70;
+      --ink: #f8fafc;
+      --ink-dim: #94a3b8;
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.16);
+      --mint: #10b981;
+      --mint-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --r-xl: 18px;
+      --r-lg: 15px;
+      --r-md: 12px;
+      --r-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 50% -12%, #192642 0%, var(--bg-app) 58%);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: 96px;
+    }
+
+    /* Felső sáv */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(9, 13, 22, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 13px;
+      background: linear-gradient(135deg, var(--sky), var(--mint));
+      color: #05111d; font-weight: 900; font-size: 20px;
+      display: grid; place-items: center;
+    }
+    .brand-name { font-size: 1.14rem; font-weight: 800; }
+    .brand-tag { font-size: 0.75rem; color: var(--ink-dim); }
+
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .seg {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg button {
+      border: none; background: transparent; color: var(--ink-dim);
+      font-size: 0.78rem; font-weight: 700; padding: 5px 9px;
+      border-radius: 6px; cursor: pointer;
+    }
+
+    .seg button.active { background: var(--sky); color: #05111e; }
+
+    .pro-btn {
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a; font-size: 0.78rem; font-weight: 700;
+      padding: 6px 11px; border-radius: var(--r-sm); cursor: pointer;
+    }
+
+    .pro-btn.active {
+      border-color: var(--mint); background: var(--mint-soft); color: #a7f3d0;
+    }
+
+    /* Fő tartalom és kártyák */
+    .wrap {
+      max-width: 1020px; margin: 0 auto; padding: 16px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-panel) 100%);
+      border: 1px solid var(--line); border-radius: var(--r-xl); padding: 16px;
+    }
+
+    .user-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      margin-bottom: 12px;
+    }
+
+    .user-title { font-size: 0.92rem; font-weight: 800; }
+    .user-meta { font-size: 0.78rem; color: var(--ink-dim); margin-top: 2px; }
+
+    .kpi-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    }
+
+    @media (max-width: 660px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+
+    .kpi-box {
+      background: var(--bg-input); border: 1px solid var(--line);
+      border-radius: var(--r-md); padding: 10px 12px;
+    }
+
+    .kpi-k { font-size: 0.7rem; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-v { font-size: 1.15rem; font-weight: 800; color: var(--sky); margin-top: 2px; }
+
+    .xp-meter-wrap { margin-top: 12px; display: flex; align-items: center; gap: 10px; }
+    .xp-meter {
+      flex: 1; height: 9px; background: var(--bg-input);
+      border-radius: 999px; overflow: hidden; border: 1px solid var(--line);
+    }
+    .xp-meter-fill {
+      height: 100%; background: linear-gradient(90deg, var(--sky), var(--mint));
+      transition: width 0.25s ease;
+    }
+    .xp-meter-lbl { font-size: 0.75rem; color: var(--ink-dim); font-weight: 700; white-space: nowrap; }
+
+    /* Fülek */
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--bg-panel); border: 1px solid var(--line);
+      border-radius: var(--r-md); padding: 5px;
+    }
+
+    .tab-btn {
+      border: none; background: transparent; color: var(--ink-dim);
+      padding: 10px 12px; border-radius: var(--r-sm);
+      font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card-hi); color: var(--ink); border: 1px solid var(--line-strong);
+    }
+
+    .tab-pane { display: none; flex-direction: column; gap: 14px; }
+    .tab-pane.active { display: flex; }
+
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+
+    .sec-title { font-size: 1.02rem; font-weight: 800; }
+    .sec-sub { font-size: 0.8rem; color: var(--ink-dim); }
+
+    /* Sport és poszt választók */
+    .mode-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 8px;
+    }
+
+    .mode-item {
+      background: var(--bg-input); border: 1px solid var(--line); color: var(--ink);
+      padding: 10px 12px; border-radius: var(--r-md); font-size: 0.84rem;
+      font-weight: 600; cursor: pointer; display: flex; align-items: center;
+      gap: 8px; text-align: left;
+    }
+
+    .mode-item:hover { border-color: var(--sky); }
+    .mode-item.active {
+      border-color: var(--sky); background: var(--sky-soft);
+      box-shadow: inset 0 0 0 1px var(--sky);
+    }
+
+    .pos-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-md);
+      display: none;
+    }
+
+    .pos-box.show { display: block; }
+
+    .pos-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--sky);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .pos-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .pos-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pos-pill:hover { border-color: var(--mint); }
+    .pos-pill.active {
+      background: var(--mint-soft);
+      border-color: var(--mint);
+      color: #a7f3d0;
+    }
+
+    /* Gombok és küldetések */
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: none; border-radius: var(--r-sm); padding: 8px 12px;
+      font-size: 0.84rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-dark { background: var(--bg-input); border: 1px solid var(--line); color: var(--ink); }
+    .btn-dark:hover { border-color: var(--sky); }
+    .btn-mint { background: var(--mint); color: #04130c; }
+    .btn-sky { background: var(--sky); color: #05121f; }
+
+    .quest-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .quest-row {
+      background: var(--bg-input); border: 1px solid var(--line);
+      border-radius: var(--r-md); padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+
+    .quest-row.done {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.06); opacity: 0.78;
+    }
+
+    .quest-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+    .quest-box { width: 21px; height: 21px; accent-color: var(--mint); cursor: pointer; flex-shrink: 0; }
+    .quest-name { font-size: 0.95rem; font-weight: 700; }
+    .quest-row.done .quest-name { text-decoration: line-through; color: var(--ink-dim); }
+
+    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+    .chip { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .c-routine { background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .c-workout { background: var(--rose-soft); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+    .c-xp { background: var(--sky-soft); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+
+    .del-btn {
+      background: transparent; border: 1px solid transparent; color: var(--ink-dim);
+      width: 32px; height: 32px; border-radius: 8px; cursor: pointer;
+    }
+    .del-btn:hover { color: #fda4af; background: var(--rose-soft); border-color: rgba(244, 63, 94, 0.35); }
+
+    .form-grid {
+      margin-top: 12px; padding: 12px; background: var(--bg-input);
+      border: 1px dashed var(--line-strong); border-radius: var(--r-md);
+      display: grid; grid-template-columns: 1fr 110px 140px auto; gap: 8px;
+    }
+
+    @media (max-width: 660px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .form-grid .full { grid-column: 1 / -1; }
+    }
+
+    input, select {
+      background: var(--bg-card); border: 1px solid var(--line); color: var(--ink);
+      padding: 9px 11px; border-radius: var(--r-sm); font-size: 0.86rem; width: 100%;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--sky); }
+
+    /* Alap edzésterv és részletes PRO edzésterv */
+    .plan-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px;
+    }
+    .plan-card {
+      background: var(--bg-input); border: 1px solid var(--line);
+      border-radius: var(--r-md); padding: 12px;
+    }
+    .plan-day { font-size: 0.84rem; font-weight: 800; color: var(--sky); margin-bottom: 4px; }
+    .plan-text { font-size: 0.82rem; color: var(--ink-dim); }
+
+    .pro-plan-box {
+      margin-top: 14px;
+      padding: 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-md);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pro-plan-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pro-plan-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--mint);
+    }
+
+    .pro-session-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 10px;
+    }
+
+    .pro-session-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pro-session-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--sky);
+    }
+
+    .pro-session-line {
+      font-size: 0.79rem;
+      color: var(--ink-dim);
+      line-height: 1.42;
+    }
+
+    .pro-session-line strong {
+      color: var(--ink);
+    }
+
+    /* Makrókalkulátor */
+    .macro-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px;
+    }
+    @media (max-width: 560px) { .macro-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .macro-box {
+      background: var(--bg-input); border: 1px solid var(--line);
+      border-radius: var(--r-md); padding: 10px; text-align: center;
+    }
+    .macro-val { font-size: 1.08rem; font-weight: 800; color: var(--mint); }
+    .macro-k { font-size: 0.73rem; color: var(--ink-dim); margin-top: 2px; }
+
+    .meal-list { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .meal-row {
+      background: var(--bg-input); border: 1px solid var(--line);
+      border-radius: var(--r-sm); padding: 8px 11px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; font-size: 0.84rem;
+    }
+
+    /* Bejelentkezés / Profil modális ablak */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 8, 15, 0.86);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px 14px 32px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: none;
+      margin: auto;
+      background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-panel) 100%);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-xl);
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-title { font-size: 1.15rem; font-weight: 800; }
+    .modal-sub { font-size: 0.82rem; color: var(--ink-dim); margin-top: 4px; margin-bottom: 14px; }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 540px) { .field-grid { grid-template-columns: 1fr; } }
+
+    .field-lbl {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-dim);
+      margin-bottom: 5px;
+    }
+
+    .modal-section { margin-bottom: 14px; }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    /* Alsó navigációs sáv */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: rgba(9, 13, 22, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+    }
+
+    .bottom-nav-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 10px;
+      gap: 6px;
+    }
+
+    .bnav-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-dim);
+      padding: 7px 8px;
+      border-radius: var(--r-sm);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .bnav-btn.active {
+      background: var(--sky-soft);
+      color: var(--sky);
+    }
+
+    /* XP felugró és szintlépés konfetti */
+    .xp-pop {
+      position: fixed; pointer-events: none; font-weight: 900;
+      font-size: 1.05rem; color: var(--mint);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85); z-index: 999;
+      animation: popUp 0.9s ease-out forwards;
+    }
+
+    @keyframes popUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-40px) scale(1.12); }
+    }
+
+    .conf {
+      position: fixed; top: -12px; width: 9px; height: 14px;
+      z-index: 998; pointer-events: none;
+      animation: dropConf 1.5s linear forwards;
+    }
+
+    @keyframes dropConf {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(540deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">⚡</div>
+        <div>
+          <div class="brand-name">SportRutin XP</div>
+          <div class="brand-tag" id="t-sub">Napi rutin, edzések és makrókalkulátor</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="btn btn-dark" id="btnOpenLogin" onclick="openLoginModal()">👤 Bejelentkezés / Profil</button>
+
+        <div class="seg" role="group" aria-label="Nem">
+          <button type="button" id="g-male" class="active" onclick="setGender('male')">Férfi</button>
+          <button type="button" id="g-female" onclick="setGender('female')">Nő</button>
+        </div>
+
+        <div class="seg" role="group" aria-label="Nyelv">
+          <button type="button" id="l-hu" class="active" onclick="setLang('hu')">HU</button>
+          <button type="button" id="l-de" onclick="setLang('de')">DE</button>
+          <button type="button" id="l-en" onclick="setLang('en')">EN</button>
+        </div>
+
+        <button type="button" id="proBtn" class="pro-btn" onclick="togglePro()">PRO: 499 Ft/hó</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="user-banner">
+        <div>
+          <div class="user-title" id="userGreeting">Szia, Sportoló!</div>
+          <div class="user-meta" id="userSummaryLine">Férfi • 174 cm • 80.5 kg • Közepes mozgás • ⚽ Labdarúgás (Foci)</div>
+        </div>
+        <button type="button" class="btn btn-sky" onclick="openLoginModal()">✏️ Profil és sport módosítása</button>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-box">
+          <div class="kpi-k" id="t-lblLevel">Szint</div>
+          <div class="kpi-v" id="kpiLevel">1. szint</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-k" id="t-lblXp">Összes XP</div>
+          <div class="kpi-v" id="kpiXp">0 XP</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-k" id="t-lblStreak">Sorozat</div>
+          <div class="kpi-v" id="kpiStreak">1 nap</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-k" id="t-lblKcal">Napi keret</div>
+          <div class="kpi-v" id="kpiKcal">2 550 kcal</div>
+        </div>
+      </div>
+
+      <div class="xp-meter-wrap">
+        <div class="xp-meter">
+          <div class="xp-meter-fill" id="xpFill" style="width: 0%;"></div>
+        </div>
+        <div class="xp-meter-lbl" id="xpMeterText">0 / 150 XP</div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" id="tab-routine" onclick="setTab('routine')">⚡ <span id="t-tabRoutine">Napi rutin & Edzés</span></button>
+      <button type="button" class="tab-btn" id="tab-plan" onclick="setTab('plan')">📋 <span id="t-tabPlan">Edzésterv</span></button>
+      <button type="button" class="tab-btn" id="tab-nutrition" onclick="setTab('nutrition')">🥗 <span id="t-tabNutrition">Kalória & Makró</span></button>
+    </nav>
+
+    <section class="tab-pane active" id="pane-routine">
+      <div class="card">
+        <div class="sec-head">
+          <div>
+            <div class="sec-title" id="t-modeTitle">Sportág / Mód kiválasztása</div>
+            <div class="sec-sub" id="t-modeSub">8 sportág edzésekkel + 3 „edzés nélkül” mód</div>
+          </div>
+          <span class="chip c-xp" id="activeModeChip">⚽ Labdarúgás (Foci)</span>
+        </div>
+        <div class="mode-grid" id="modeGrid"></div>
+
+        <div class="pos-box" id="mainPosBox">
+          <span class="pos-label" id="mainPosLabel">Poszt kiválasztása</span>
+          <div class="pos-grid" id="mainPosGrid"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <div>
+            <div class="sec-title" id="t-routineTitle">Napi rutin és edzésküldetések</div>
+            <div class="sec-sub" id="t-routineSub">Beágyazás, Fogmosás reggel + este, Skin care, 10 000 lépés + aktuális mód/poszt edzései</div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-dark" id="btnNewDay" onclick="newDay()">🌅 Új nap</button>
+            <button type="button" class="btn btn-mint" id="btnToggleAdd" onclick="toggleAddForm()">+ Új rutin</button>
+          </div>
+        </div>
+
+        <div class="quest-list" id="questList"></div>
+
+        <form class="form-grid" id="addQuestForm" onsubmit="addQuest(event)" style="display: none;">
+          <input type="text" id="qTitle" class="full" placeholder="Új rutin neve..." required />
+          <input type="number" id="qXp" min="5" max="500" value="25" required />
+          <select id="qTag">
+            <option value="Reggel">Reggel</option>
+            <option value="Reggel / Este">Reggel / Este</option>
+            <option value="Egészség">Egészség</option>
+            <option value="Edzés">Edzés</option>
+          </select>
+          <button type="submit" class="btn btn-sky" id="btnSaveQuest">+ Hozzáad</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="tab-pane" id="pane-plan">
+      <div class="card">
+        <div class="sec-head">
+          <div>
+            <div class="sec-title" id="t-planTitle">Heti edzésterv és bontás</div>
+            <div class="sec-sub" id="t-planSub">Aktuális sportághoz, poszthoz vagy módhoz igazítva</div>
+          </div>
+          <span class="chip c-workout" id="planModeChip">⚽ Labdarúgás (Foci)</span>
+        </div>
+        <div class="plan-grid" id="planGrid"></div>
+        <div id="proPlanExtra"></div>
+      </div>
+    </section>
+
+    <section class="tab-pane" id="pane-nutrition">
+      <div class="card">
+        <div class="sec-head">
+          <div>
+            <div class="sec-title" id="t-macroTitle">Kalória- és makrókalkulátor</div>
+            <div class="sec-sub" id="t-macroSub">Válassz ételt és add meg a mennyiséget grammban</div>
+          </div>
+          <span class="chip c-xp" id="profileChip">Férfi • 80.5 kg • 174 cm</span>
+        </div>
+
+        <div class="form-grid" style="display: grid; margin-top: 0; grid-template-columns: 1.6fr 1fr auto;">
+          <select id="foodSelect" onchange="previewFood()"></select>
+          <input type="number" id="foodGrams" min="1" max="3000" value="150" oninput="previewFood()" placeholder="Gramm (g)" />
+          <button type="button" class="btn btn-sky" onclick="logMeal()">+ Rögzítés</button>
+        </div>
+
+        <div class="sec-sub" id="foodPreview" style="margin-top: 8px;"></div>
+
+        <div class="macro-grid">
+          <div class="macro-box">
+            <div class="macro-val" id="mKcal">0 kcal</div>
+            <div class="macro-k">Kalória</div>
+          </div>
+          <div class="macro-box">
+            <div class="macro-val" id="mProt">0 g</div>
+            <div class="macro-k">Fehérje</div>
+          </div>
+          <div class="macro-box">
+            <div class="macro-val" id="mFat">0 g</div>
+            <div class="macro-k">Zsír</div>
+          </div>
+          <div class="macro-box">
+            <div class="macro-val" id="mCarb">0 g</div>
+            <div class="macro-k">Szénhidrát</div>
+          </div>
+        </div>
+
+        <div class="meal-list" id="mealList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bejelentkezés / Profil modális ablak -->
+  <div class="modal-backdrop" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal-card">
+      <div class="modal-title" id="loginTitle">Bejelentkezés — SportRutin XP</div>
+      <div class="modal-sub">Add meg a nevedet, nemedet, magasságodat, testsúlyodat, mozgásmennyiségedet, válaszd ki a sportot vagy módot, és állítsd be a posztot (foci, kosár, kézi).</div>
+
+      <form id="loginForm" onsubmit="submitLogin(event)">
+        <div class="field-grid">
+          <div>
+            <label class="field-lbl" for="inpName">Név / Becenév</label>
+            <input type="text" id="inpName" placeholder="Pl. Sportoló" required />
+          </div>
+          <div>
+            <label class="field-lbl" for="inpGender">Nem</label>
+            <select id="inpGender">
+              <option value="male">Férfi</option>
+              <option value="female">Nő</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-lbl" for="inpHeight">Milyen magas vagy? (cm)</label>
+            <input type="number" id="inpHeight" min="110" max="240" step="1" required />
+          </div>
+          <div>
+            <label class="field-lbl" for="inpWeight">Hány kg vagy? (kg)</label>
+            <input type="number" id="inpWeight" min="25" max="250" step="0.1" required />
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <label class="field-lbl" for="inpActivity">Mennyit mozogsz?</label>
+          <select id="inpActivity">
+            <option value="1.2">Alig / ülő életmód (heti 0–1 könnyű mozgás)</option>
+            <option value="1.375">Enyhe mozgás (heti 1–3 alkalom)</option>
+            <option value="1.55">Közepes / rendszeres mozgás (heti 3–5 edzés)</option>
+            <option value="1.725">Sok mozgás / versenysport (heti 5–7 edzés + napi séta)</option>
+            <option value="1.9">Extrém magas terhelés (dupla edzések / fizikai munka)</option>
+          </select>
+        </div>
+
+        <div class="modal-section">
+          <span class="field-lbl">Sport vagy mód (8 sportág + 3 „edzés nélkül” mód)</span>
+          <div class="mode-grid" id="modalModeGrid"></div>
+        </div>
+
+        <div class="pos-box" id="modalPosBox">
+          <span class="pos-label" id="modalPosLabel">Poszt kiválasztása</span>
+          <div class="pos-grid" id="modalPosGrid"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-dark" onclick="closeLoginModal()">Bezárás</button>
+          <button type="submit" class="btn btn-mint">Belépés az alkalmazásba</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Alsó alkalmazás-navigációs sáv -->
+  <div class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" class="bnav-btn active" id="bnav-routine" onclick="setTab('routine')">
+        <span>⚡</span>
+        <span>Rutin & Edzés</span>
+      </button>
+      <button type="button" class="bnav-btn" id="bnav-plan" onclick="setTab('plan')">
+        <span>📋</span>
+        <span>Edzésterv</span>
+      </button>
+      <button type="button" class="bnav-btn" id="bnav-nutrition" onclick="setTab('nutrition')">
+        <span>🥗</span>
+        <span>Kalória & Makró</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const STORE_KEY = 'sport_rutin_xp_v7';
+
+    const CORE_QUESTS = [
+      { id: 'c-bed', title: 'Beágyazás', xp: 25, tag: 'Reggel', isWorkout: false },
+      { id: 'c-brush', title: 'Fogmosás reggel + este', xp: 20, tag: 'Reggel / Este', isWorkout: false },
+      { id: 'c-skin', title: 'Skin care', xp: 40, tag: 'Reggel', isWorkout: false },
+      { id: 'c-tidy', title: 'Szoba rendrakás', xp: 35, tag: 'Napi rutin', isWorkout: false },
+      { id: 'c-steps', title: '10 000 lépés', xp: 40, tag: 'Egészség', isWorkout: false }
+    ];
+
+    const POSITION_SPORTS = {
+      football: {
+        label: 'Labdarúgás (Foci) poszt',
+        positions: [
+          'Kapus',
+          'Jobb hátvéd / szárnyvédő',
+          'Középhátvéd',
+          'Bal hátvéd / szárnyvédő',
+          'Védekező középpályás',
+          'Középső / támadó középpályás',
+          'Szélső támadó',
+          'Középcsatár'
+        ]
+      },
+      basketball: {
+        label: 'Kosárlabda (Kosár) poszt',
+        positions: [
+          'Irányító (PG)',
+          'Dobóhátvéd (SG)',
+          'Kiscsatár (SF)',
+          'Erőcsatár (PF)',
+          'Center (C)'
+        ]
+      },
+      handball: {
+        label: 'Kézilabda (Kézi) poszt',
+        positions: [
+          'Kapus',
+          'Balszélső',
+          'Balátlövő',
+          'Irányító',
+          'Jobbátlövő',
+          'Jobbszélső',
+          'Beálló'
+        ]
+      }
+    };
+
+    const MODES = [
+      {
+        id: 'football', icon: '⚽', name: 'Labdarúgás (Foci)',
+        workouts: [
+          { id: 'w-fb-1', title: 'Foci sprint, irányváltás és robbanékonyság', xp: 90, tag: 'Edzés' },
+          { id: 'w-fb-2', title: 'Labdatechnika, passz/lövés és meccsspecifikus munka', xp: 80, tag: 'Edzés' }
+        ],
+        plan: [
+          { day: 'Hétfő', text: 'Gyorsaság, sprint és bemelegítés' },
+          { day: 'Kedd', text: 'Technika, labdaérintés és posztspecifikus feladatok' },
+          { day: 'Csütörtök', text: 'Taktika és állóképesség' },
+          { day: 'Szombat', text: 'Mérkőzés + levezetés és nyújtás' }
+        ]
+      },
+      {
+        id: 'basketball', icon: '🏀', name: 'Kosárlabda (Kosár)',
+        workouts: [
+          { id: 'w-bk-1', title: 'Kosár lábmunka, ugróerő és irányváltás', xp: 90, tag: 'Edzés' },
+          { id: 'w-bk-2', title: 'Dobótechnika, cselezés és befejezések', xp: 80, tag: 'Edzés' }
+        ],
+        plan: [
+          { day: 'Hétfő', text: 'Lábmunka, ugróerő és gyorsaság' },
+          { day: 'Szerda', text: 'Dobás, labdakezelés és posztfeladatok' },
+          { day: 'Péntek', text: 'Állóképesség, játékhelyzetek és nyújtás' }
+        ]
+      },
+      {
+        id: 'handball', icon: '🤾', name: 'Kézilabda (Kézi)',
+        workouts: [
+          { id: 'w-hb-1', title: 'Kézi lábmunka, csel és robbanékonyság', xp: 90, tag: 'Edzés' },
+          { id: 'w-hb-2', title: 'Kapura lövés, passzpontosság és váll-/törzserő', xp: 80, tag: 'Edzés' }
+        ],
+        plan: [
+          { day: 'Hétfő', text: 'Lábmunka, gyorsaság és védekezés' },
+          { day: 'Szerda', text: 'Lövés, cselezés és posztspecifikus edzés' },
+          { day: 'Péntek', text: 'Állóképesség, törzs és regeneráció' }
+        ]
+      },
+      {
+        id: 'bodybuilding', icon: '🏋️', name: 'Testépítés',
+        workouts: [
+          { id: 'w-bb-1', title: 'Felsőtest hipertrófia (nyomás, evezés, kar)', xp: 95, tag: 'Edzés' },
+          { id: 'w-bb-2', title: 'Törzs / has és mobilitás', xp: 60, tag: 'Edzés' }
+        ],
+        plan: [
+          { day: 'Hétfő', text: 'Mell + Tricepsz' },
+          { day: 'Kedd', text: 'Hát + Bicepsz' },
+          { day: 'Csütörtök', text: 'Váll + Csuklya + Törzs' },
+          { day: 'Péntek', text: 'Láb + Kalisztenika' }
+        ]
+      },
+      {
+        id: 'running', icon: '🏃', name: 'Futás',
+        workouts: [
+          { id: 'w-rn-1', title: 'Alap állóképességi futás (35–45 perc)', xp: 85, tag: 'Edzés' },
+          { id: 'w-rn-2', title: 'Tempó / intervall szakaszok', xp: 75, tag: 'Edzés' }
+        ],
+        plan: [
+          { day: 'Hétfő', text: 'Könnyű kocogás + mobilitás' },
+          { day: 'Szerda', text: 'Tempófutás egyenletes pulzussal' },
+          { day: 'Péntek', text: 'Rövid intervallok + nyújtás' },
+          { day: 'Vasárnap', text: 'Hosszabb állóképességi futás' }
+        ]
+      },
+      {
+        id: 'cycling', icon: '🚴', name: 'Kerékpározás',
+        workouts: [
+          { id: 'w-cy-1', title: 'Állóképességi tekerés (45–60 perc)', xp: 85, tag: 'Edzés' },
+          { id: 'w-cy-2', title: 'Fordulatszám / emelkedő blokk', xp: 70, tag: 'Edzés' }
+        ],
+        plan: [
+          { day: 'Kedd', text: 'Állóképességi tekerés' },
+          { day: 'Csütörtök', text: 'Erő-állóképességi szakaszok' },
+          { day: 'Szombat', text: 'Hosszabb kör + törzs' }
+        ]
+      },
+      {
+        id: 'swimming', icon: '🏊', name: 'Úszás',
+        workouts: [
+          { id: 'w-sw-1', title: 'Vegyes technikás úszás (1 000–1 500 m)', xp: 90, tag: 'Edzés' },
+          { id: 'w-sw-2', title: 'Lábtempó és fordulók', xp: 65, tag: 'Edzés' }
+        ],
+        plan: [
+          { day: 'Hétfő', text: 'Gyors- és hátúszás alapozás' },
+          { day: 'Szerda', text: 'Technika és légzés' },
+          { day: 'Péntek', text: 'Vegyes távok + vállöv mobilitás' }
+        ]
+      },
+      {
+        id: 'combat', icon: '🥊', name: 'Küzdősport',
+        workouts: [
+          { id: 'w-cb-1', title: 'Árnyékboksz és kombinációk (6x3 perc)', xp: 90, tag: 'Edzés' },
+          { id: 'w-cb-2', title: 'Zsákolás és lábmunka / törzs', xp: 80, tag: 'Edzés' }
+        ],
+        plan: [
+          { day: 'Hétfő', text: 'Lábmunka, fedezék és kombinációk' },
+          { day: 'Szerda', text: 'Zsákolás és kondicionálás' },
+          { day: 'Péntek', text: 'Gyorsaság és törzserősítés' }
+        ]
+      },
+      {
+        id: 'no_loss', icon: '📉', name: 'Fogyás, edzés nélkül',
+        workouts: [],
+        plan: [
+          { day: 'Napi fókusz', text: 'Enyhe kalóriadeficit, magas fehérje, 10 000+ lépés' },
+          { day: 'Rutin', text: 'Napi szokások külön sportedzés nélkül' }
+        ]
+      },
+      {
+        id: 'no_bulk', icon: '📈', name: 'Tömegelés, edzés nélkül',
+        workouts: [],
+        plan: [
+          { day: 'Napi fókusz', text: 'Enyhe kalóriatöbblet külön sportedzés nélkül' },
+          { day: 'Rutin', text: 'Rendszeres étkezés és napi alap rutin' }
+        ]
+      },
+      {
+        id: 'no_recomp', icon: '⚖️', name: 'Testkompozíció-váltás, edzés nélkül',
+        workouts: [],
+        plan: [
+          { day: 'Napi fókusz', text: 'Kiegyensúlyozott kalória és fehérje napi sétával' },
+          { day: 'Rutin', text: 'Következetes napi szokások sportedzés nélkül' }
+        ]
+      }
+    ];
+
+    const ACTIVITY_LABELS = {
+      1.2: 'Alig / ülő',
+      1.375: 'Enyhe mozgás',
+      1.55: 'Közepes mozgás',
+      1.725: 'Sok mozgás',
+      1.9: 'Extrém terhelés'
+    };
+
+    const FOODS = [
+      { id: 'chicken', name: 'Csirkemell (nyers)', kcal: 110, p: 23.1, f: 1.2, c: 0 },
+      { id: 'pork_tender', name: 'Sertés szűzpecsenye', kcal: 118, p: 22.0, f: 2.8, c: 0 },
+      { id: 'egg_white', name: 'Folyékony tojásfehérje', kcal: 48, p: 10.8, f: 0.1, c: 0.7 },
+      { id: 'oats', name: 'Zabpehely', kcal: 372, p: 13.5, f: 7.0, c: 60.0 },
+      { id: 'salmon_burger', name: 'Lazac burger pogácsa', kcal: 195, p: 16.5, f: 11.5, c: 5.5 },
+      { id: 'nuggets', name: 'Csirkefalatok / nuggets', kcal: 235, p: 14.5, f: 12.0, c: 17.0 },
+      { id: 'rice', name: 'Jázminrizs (száraz)', kcal: 350, p: 7.0, f: 0.6, c: 78.0 },
+      { id: 'sauerkraut', name: 'Savanyú káposzta', kcal: 22, p: 1.0, f: 0.2, c: 3.2 },
+      { id: 'chia', name: 'Chia mag', kcal: 486, p: 16.5, f: 30.7, c: 17.0 },
+      { id: 'milk', name: 'Tej (1,5%)', kcal: 47, p: 3.4, f: 1.5, c: 4.8 },
+      { id: 'banana', name: 'Banán', kcal: 89, p: 1.1, f: 0.3, c: 22.8 },
+      { id: 'turkey', name: 'Pulykamell', kcal: 108, p: 23.5, f: 1.0, c: 0 },
+      { id: 'egg', name: 'Teljes tyúktojás', kcal: 143, p: 12.6, f: 9.5, c: 0.7 },
+      { id: 'cottage', name: 'Túró (félzsíros)', kcal: 115, p: 15.0, f: 4.5, c: 3.5 },
+      { id: 'yogurt', name: 'Görög joghurt', kcal: 95, p: 6.5, f: 5.0, c: 4.5 },
+      { id: 'sweet_pot', name: 'Édesburgonya', kcal: 86, p: 1.6, f: 0.1, c: 20.1 },
+      { id: 'potato', name: 'Burgonya', kcal: 77, p: 2.0, f: 0.1, c: 17.5 },
+      { id: 'beef', name: 'Sovány marhahús', kcal: 145, p: 21.5, f: 6.2, c: 0 },
+      { id: 'tuna', name: 'Tonhal natúr', kcal: 108, p: 25.0, f: 0.8, c: 0 },
+      { id: 'almond', name: 'Mandula', kcal: 579, p: 21.2, f: 49.9, c: 9.5 },
+      { id: 'oil', name: 'Olívaolaj', kcal: 884, p: 0, f: 100.0, c: 0 },
+      { id: 'whey', name: 'Tejsavófehérje por', kcal: 390, p: 76.0, f: 6.5, c: 7.0 }
+    ];
+
+    const LANGS = {
+      hu: {
+        sub: 'Napi rutin, edzések és makrókalkulátor',
+        lblLevel: 'Szint', lblXp: 'Összes XP', lblStreak: 'Sorozat', lblKcal: 'Napi keret',
+        tabRoutine: 'Napi rutin & Edzés', tabPlan: 'Edzésterv', tabNutrition: 'Kalória & Makró',
+        modeTitle: 'Sportág / Mód kiválasztása', modeSub: '8 sportág edzésekkel + 3 „edzés nélkül” mód',
+        routineTitle: 'Napi rutin és edzésküldetések',
+        routineSub: 'Beágyazás, Fogmosás reggel + este, Skin care, Szoba rendrakás, 10 000 lépés + aktuális mód/poszt edzései',
+        newDay: '🌅 Új nap', addRoutine: '+ Új rutin', addPh: 'Új rutin neve...', saveQuest: '+ Hozzáad',
+        planTitle: 'Heti edzésterv és bontás', macroTitle: 'Kalória- és makrókalkulátor',
+        macroSub: 'Válassz ételt és add meg a mennyiséget grammban', lvlUnit: '. szint', dayUnit: ' nap'
+      },
+      de: {
+        sub: 'Tagesroutine, Trainings & Makrorechner',
+        lblLevel: 'Level', lblXp: 'Gesamt-XP', lblStreak: 'Serie', lblKcal: 'Tagesziel',
+        tabRoutine: 'Routine & Training', tabPlan: 'Trainingsplan', tabNutrition: 'Kalorien & Makros',
+        modeTitle: 'Sportart / Modus wählen', modeSub: '8 Sportarten mit Training + 3 Modi ohne Training',
+        routineTitle: 'Tagesroutine & Trainingsziele',
+        routineSub: 'Bett machen, Zähne morgens + abends, Skin care, Zimmer aufräumen, 10 000 Schritte + Training',
+        newDay: '🌅 Neuer Tag', addRoutine: '+ Neue Routine', addPh: 'Name der Routine...', saveQuest: '+ Hinzufügen',
+        planTitle: 'Wochenplan & Split', macroTitle: 'Kalorien- & Makrorechner',
+        macroSub: 'Lebensmittel wählen und Menge in Gramm eingeben', lvlUnit: '. Level', dayUnit: ' Tage'
+      },
+      en: {
+        sub: 'Daily routine, workouts & macro calculator',
+        lblLevel: 'Level', lblXp: 'Total XP', lblStreak: 'Streak', lblKcal: 'Daily target',
+        tabRoutine: 'Routine & Workout', tabPlan: 'Workout Plan', tabNutrition: 'Calories & Macros',
+        modeTitle: 'Choose sport / mode', modeSub: '8 sports with workouts + 3 no-workout modes',
+        routineTitle: 'Daily routine & workout quests',
+        routineSub: 'Make bed, Brush teeth AM + PM, Skin care, Tidy room, 10,000 steps + workout',
+        newDay: '🌅 New day', addRoutine: '+ New routine', addPh: 'New routine name...', saveQuest: '+ Add',
+        planTitle: 'Weekly workout split', macroTitle: 'Calorie & macro calculator',
+        macroSub: 'Pick a food and enter grams eaten', lvlUnit: ' Level', dayUnit: ' days'
+      }
+    };
+
+    function getDefaultPos(modeId) {
+      const cfg = POSITION_SPORTS[modeId];
+      return cfg ? cfg.positions[0] : '';
+    }
+
+    function getProComplexPlan(modeId, pos) {
+      const posLabel = pos ? ` (${pos})` : '';
+      const plansByMode = {
+        football: {
+          overview: `Heti 4 napos bontás${posLabel} • Fókusz: gyorsulás, meccskondíció, posztspecifikus döntéshozatal és regeneráció`,
+          sessions: [
+            {
+              title: `1. nap — Gyorsaság, sprint és robbanékonyság${posLabel}`,
+              warmup: '12 perc bemelegítés: csípő-/bokamobilitás, A/B-skipping, 3x20 m fokozatos futás',
+              main: `4x6 alsótest erő/ugróerő (75–80% 1RM, RPE 7.5–8, 2 perc pihenő) + posztspecifikus technika${posLabel}`,
+              cond: '6x25 m sprint (95% sebesség, 60–75 mp pihenő) + 4x15 m irányváltás',
+              recovery: '8 perc kocogás + csípőhajlító/combhajlító nyújtás, 8+ óra alvás'
+            },
+            {
+              title: `2. nap — Labdatechnika és taktikai bontás${posLabel}`,
+              warmup: '12 perc labdás koordináció, rondo bemelegítés és törzsaktiválás',
+              main: `4x8 perc posztspecifikus passz-, csel- és befejező ismétlések (RPE 7–7.5)`,
+              cond: '3x4 perc 4v4 / 5v5 magas intenzitású kis játék (90 mp pihenő)',
+              recovery: '8 perc levezető séta + alsótest mobilitás, folyadék- és elektrolitpótlás'
+            },
+            {
+              title: `3. nap — Állóképesség és átmenetek${posLabel}`,
+              warmup: '10 perc pulzusemelés + dinamikus láblendítések',
+              main: '3x6 perc kombinációs játék és támadás-védekezés átmenetek (RPE 7.5–8)',
+              cond: '2x6 perc intervall (15 mp gyors futás / 15 mp kocogás, 3 perc blokkpihenő)',
+              recovery: '10 perc teljes test nyújtás + paraszimpatikus légzés'
+            },
+            {
+              title: `4. nap — Mérkőzés / meccsszimuláció${posLabel}`,
+              warmup: '15 perc fokozatos aktiváció, sprintek és labdás ráhangolódás',
+              main: `Mérkőzés vagy 2x35–45 perc meccsterhelés posztfeladatokkal${posLabel} (RPE 8–9)`,
+              cond: 'Meccsen belüli ismételt magas intenzitású futások és visszazárások',
+              recovery: '10 perc könnyű levezetés + következő nap könnyített regeneráció'
+            }
+          ],
+          management: 'Heti terhelés-menedzsment: 3 hét progresszív terhelés (RPE 7.5–8.5), 4. héten deload (-35% sprint- és ugrásvolumen, RPE 6–6.5).'
+        },
+        basketball: {
+          overview: `Heti 3 napos bontás${posLabel} • Fókusz: lábmunka, ugróerő, dobásritmus és negyedik negyedes állóképesség`,
+          sessions: [
+            {
+              title: `1. nap — Lábmunka, ugróerő és alsótest-erő${posLabel}`,
+              warmup: '12 perc boka-/térd-/csípőaktiválás, védekező csúszások és könnyű ugrások',
+              main: `4x5 guggolás vagy RDL (RPE 7.5–8) + 4x6 ugróerő/plyometria${posLabel} (2 perc pihenő)`,
+              cond: '5x4 alapvonaltól-alapvonalig lábmunka + befejezés (RPE 8, 60 mp pihenő)',
+              recovery: '8 perc vádli-/boka-/combnyújtás + 8–9 óra alvás'
+            },
+            {
+              title: `2. nap — Dobótechnika, labdakezelés és posztjáték${posLabel}`,
+              warmup: '12 perc közelről formadobások és labdakezelő bemelegítés',
+              main: `5x8 mozgásból vagy posztból indított dobás/befejezés${posLabel} (RPE 7.5)`,
+              cond: '3x3 perc folyamatos félpályás / 3v3 intenzív szakasz (90 mp pihenő)',
+              recovery: '8 perc váll-, alkar- és hátlazítás'
+            },
+            {
+              title: `3. nap — Állóképesség és játékhelyzetek${posLabel}`,
+              warmup: '10 perc dinamikus bemelegítés + irányváltások',
+              main: `4x6 perc taktikai és poszt-szituációs blokk${posLabel} (RPE 8)`,
+              cond: '8x30 mp teljes pályás intenzív futás/tempó (60 mp pihenő)',
+              recovery: '10 perc nyújtás + folyadék- és fehérjepótlás'
+            }
+          ],
+          management: 'Heti terhelés-menedzsment: ugrás- és sprintvolumen fokozatos emelése 3 héten át, 4. héten -35% ugrásszám és ízületkímélő fókusz.'
+        },
+        handball: {
+          overview: `Heti 3 napos bontás${posLabel} • Fókusz: robbanékony irányváltás, lövő-/törzserő, lerohanás és állóképesség`,
+          sessions: [
+            {
+              title: `1. nap — Lábmunka, csel és robbanékonyság${posLabel}`,
+              warmup: '12 perc vállöv-/lapockamobilitás, törzsaktiválás és lábmunka',
+              main: `4x5 alsótest erő + 4x6 robbanékony törzs-/irányváltó munka${posLabel} (RPE 7.5–8)`,
+              cond: '6x20 m gyorsulás + hirtelen megállás/csel (60 mp pihenő)',
+              recovery: '8 perc mellkas-, hát- és csípőnyújtás'
+            },
+            {
+              title: `2. nap — Kapura lövés, passz és posztspecifikus edzés${posLabel}`,
+              warmup: '12 perc vállbemelegítés és dinamikus passzolás',
+              main: `5x8 lövő-/csel-/beálló- vagy kapusismétlés${posLabel} (RPE 7.5–8)`,
+              cond: '3x4 perc intenzív támadás-védekezés váltás (90 mp pihenő)',
+              recovery: '8 perc dobókar- és vállregeneráció'
+            },
+            {
+              title: `3. nap — Lerohanás, visszaérés és állóképesség${posLabel}`,
+              warmup: '10 perc dinamikus bemelegítés + gyorsulások',
+              main: `3x6 perc taktikai és átmeneti gyakorlatblokk${posLabel} (RPE 8)`,
+              cond: '2x5x35 m lerohanás + visszafutás (60 mp / kör, 3 perc blokkpihenő)',
+              recovery: '10 perc teljes test nyújtás + 8–9 óra alvás'
+            }
+          ],
+          management: 'Heti terhelés-menedzsment: lövésszám és sprintintenzitás ciklikus szabályozása, vállfáradtság esetén technikai fókusz.'
+        },
+        bodybuilding: {
+          overview: 'Heti 4 napos bontás (Push / Pull / Váll-Törzs / Láb-Kalisztenika) • Fókusz: hipertrófia, progresszív túlterhelés és regeneráció',
+          sessions: [
+            {
+              title: '1. nap — Mell + Tricepsz',
+              warmup: '10 perc vállrotátor bemelegítés + 2 bemelegítő sorozat',
+              main: '4x6–10 nyomógyakorlat (RPE 7.5–8.5, 2–3 perc pihenő) + 3x10–12 tárogatás/tolódzkodás (RPE 8)',
+              cond: '3x12–15 tricepsz izoláció (RPE 8, 60–90 mp pihenő) + 10 perc könnyű kardió',
+              recovery: '6 perc mellkas- és tricepsznyújtás + 8+ óra alvás'
+            },
+            {
+              title: '2. nap — Hát + Bicepsz',
+              warmup: '10 perc hát-/gerincmobilizálás + 2 bemelegítő sorozat',
+              main: '4x6–10 evezés/lehúzás (RPE 8, 2–3 perc pihenő) + 3x8–12 húzó/kábeles gyakorlat (RPE 8)',
+              cond: '3x10–12 bicepsz gyakorlat (RPE 8, 60–90 mp pihenő) + 10 perc séta',
+              recovery: '6 perc hát- és karnyújtás'
+            },
+            {
+              title: '3. nap — Váll + Csuklya + Törzs',
+              warmup: '10 perc váll- és csípőaktiválás',
+              main: '4x8–12 vállnyomás + 4x12–15 oldalemelés (RPE 8–8.5, 75–120 mp pihenő)',
+              cond: '3x12–15 hátsó delta/csuklya + 3x30–45 mp törzs/has (RPE 7.5–8)',
+              recovery: '6 perc nyak-, váll- és törzsnyújtás'
+            },
+            {
+              title: '4. nap — Láb + Kalisztenika',
+              warmup: '12 perc boka-/csípőmobilitás + bemelegítő guggolások',
+              main: '4x6–10 guggolás/lábtoló + 3x8–12 román felhúzás/combhajlító (RPE 8, 2–3 perc pihenő)',
+              cond: '3x kontrollált fekvőtámasz/húzódzkodás/lábemelés (RPE 8, 90 mp pihenő)',
+              recovery: '8 perc alsótest nyújtás + megfelelő fehérje- és folyadékbevitel'
+            }
+          ],
+          management: 'Heti terhelés-menedzsment: 4–6 hetente deload (-35% sorozatszám, RPE 6–6.5, bukásig vitt sorozatok nélkül).'
+        },
+        running: {
+          overview: 'Heti 4 napos futóbontás • Fókusz: Z2 aerob alap, küszöbtempó, VO2max intervallok és hosszú futás',
+          sessions: [
+            {
+              title: '1. nap — Alap állóképességi futás (35–50 perc)',
+              warmup: '8 perc könnyű séta/kocogás + dinamikus boka-/csípőmobilizálás',
+              main: '35–50 perc egyenletes Z2 tempó (RPE 6–6.5, beszédképes intenzitás)',
+              cond: '4x15 mp könnyű gyorsulás (60 mp séta köztük)',
+              recovery: '7 perc séta + alsótest nyújtás'
+            },
+            {
+              title: '2. nap — Tempó / küszöb edzés',
+              warmup: '10 perc fokozatos kocogás + mobilizálás',
+              main: '3x8–10 perc küszöbtempó (RPE 7.5–8, 2–3 perc kocogás pihenő)',
+              cond: '10 perc egyenletes levezető kocogás',
+              recovery: '7 perc vádli-, combhajlító- és csípőnyújtás'
+            },
+            {
+              title: '3. nap — Intervall szakaszok',
+              warmup: '10 perc bemelegítés + 3x80 m lendületes futás',
+              main: '8–10x400 m vagy 10x1 perc gyorsabb szakasz (RPE 8–8.5, 60–90 mp pihenő)',
+              cond: '5 perc törzs- és bokastabilizáló erősítés',
+              recovery: '7 perc levezetés + nyújtás'
+            },
+            {
+              title: '4. nap — Hosszú állóképességi futás (60–75 perc)',
+              warmup: '8 perc könnyű bemelegítés',
+              main: '60–75 perc kényelmes, egyenletes távfutás (RPE 6.5–7)',
+              cond: 'Utolsó 10 percben igény szerint enyhe tempóemelés',
+              recovery: '8 perc séta + hidratálás + 8+ óra alvás'
+            }
+          ],
+          management: 'Heti terhelés-menedzsment: heti táv maximum 10%-os emelése, 4. héten -30% táv és könnyített intenzitás.'
+        },
+        cycling: {
+          overview: 'Heti 3 napos kerékpáros bontás • Fókusz: Z2 tekerés, nyomaték/emelkedő, pedálfordulat és törzsstabilitás',
+          sessions: [
+            {
+              title: '1. nap — Állóképességi tekerés (50–75 perc)',
+              warmup: '10 perc fokozatos pedálozás alacsony ellenállással',
+              main: '50–75 perc egyenletes állóképességi tekerés (RPE 6.5–7)',
+              cond: '3x5 perc 95–100 rpm fordulatszám-fókusz (2 perc könnyű tekerés köztük)',
+              recovery: '8 perc levezető tekerés + csípő-/hátnyújtás'
+            },
+            {
+              title: '2. nap — Erő-állóképesség / emelkedő blokk',
+              warmup: '10 perc bemelegítés + 2x1 perc pörgős tekerés',
+              main: '4x8 perc emelkedő vagy nagyobb áttétel (65–75 rpm, RPE 7.5–8, 3 perc pihenő)',
+              cond: '10 perc egyenletes tempó',
+              recovery: '8 perc levezetés + nyújtás'
+            },
+            {
+              title: '3. nap — Hosszabb kör + törzs',
+              warmup: '10 perc könnyű bemelegítés',
+              main: '75–100 perc állóképességi tekerés (RPE 6.5–7.5)',
+              cond: '3x35 mp plank / oldalsó plank + hátizom-aktiválás (60 mp pihenő)',
+              recovery: '8 perc nyújtás + folyadék- és elektrolitpótlás'
+            }
+          ],
+          management: 'Heti terhelés-menedzsment: 4. héten -30% időtartam és magas intenzitású blokkok mérséklése.'
+        },
+        swimming: {
+          overview: 'Heti 3 napos úszóbontás • Fókusz: technika, légzésritmus, állóképesség és vállöv-mobilitás',
+          sessions: [
+            {
+              title: '1. nap — Gyors- és hátúszás alapozás',
+              warmup: '250 m vegyes könnyű úszás + vállkörzések',
+              main: '6x100 m egyenletes tempójú úszás (RPE 6.5–7, 20–30 mp pihenő)',
+              cond: '4x50 m tempóúszás (RPE 7.5, 30 mp pihenő)',
+              recovery: '150 m laza levezető úszás + vállöv nyújtás'
+            },
+            {
+              title: '2. nap — Technika, lábtempó és fordulók',
+              warmup: '200 m bemelegítés + deszkás lábtempó',
+              main: '6x50 m technikai fókuszú úszás (RPE 7, 25 mp pihenő)',
+              cond: '6x50 m 25 m gyors / 25 m laza váltakozva (RPE 7.5–8)',
+              recovery: '150 m könnyű levezetés'
+            },
+            {
+              title: '3. nap — Vegyes távok és állóképesség',
+              warmup: '250 m bemelegítés',
+              main: '3x300 m vegyes vagy gyors tempó (RPE 7.5, 45–60 mp pihenő)',
+              cond: '4x25 m sprint (RPE 8.5, 45 mp pihenő) + 10 perc vállmobilitás',
+              recovery: '150 m laza levezetés + 8+ óra alvás'
+            }
+          ],
+          management: 'Heti terhelés-menedzsment: 4. héten -30% össztáv, vállfáradtság esetén technikai és lábtempó-fókusz.'
+        },
+        combat: {
+          overview: 'Heti 3 napos küzdősport bontás • Fókusz: lábmunka, kombinációk, zsákolás/kondíció és gyorsaság',
+          sessions: [
+            {
+              title: '1. nap — Lábmunka, fedezék és kombinációk',
+              warmup: '12 perc ugrókötél/lábmunka, nyak-/váll-/csípőmobilizálás és árnyékboksz',
+              main: '5x3 perc technikai kombinációs munka (RPE 7–7.5, 60 mp pihenő)',
+              cond: '4x2 perc gyors lábmunka + robbanékony sorozatok (RPE 8, 60 mp pihenő)',
+              recovery: '8 perc nyak-, csukló-, váll- és csípőnyújtás'
+            },
+            {
+              title: '2. nap — Zsákolás és kondicionálás',
+              warmup: '10 perc dinamikus bemelegítés + könnyű bemelegítő menetek',
+              main: '6x3 perc zsákolás kombinációkkal és mozgással (RPE 8, 60 mp pihenő)',
+              cond: '3x2 perc intenzív törzs-/kondicionáló kör (60 mp pihenő)',
+              recovery: '8 perc levezetés + nyújtás'
+            },
+            {
+              title: '3. nap — Gyorsaság, reflex és törzserősítés',
+              warmup: '10 perc dinamikus aktiválás',
+              main: '4x3 perc gyorsasági és reakcióblokk (RPE 8–8.5, 60–75 mp pihenő)',
+              cond: '4x40 mp törzs-/hát-/vállerősítés (45 mp pihenő)',
+              recovery: '8 perc teljes test nyújtás + 8+ óra alvás'
+            }
+          ],
+          management: 'Heti terhelés-menedzsment: 4. héten -35% menetidő és csökkentett ütés-/rúgáserő (RPE 6.5).'
+        },
+        no_loss: {
+          overview: 'Heti strukturált rutin (edzés nélkül) • Fókusz: enyhe kalóriadeficit, napi lépéscél, étkezés utáni séták és alvás',
+          sessions: [
+            {
+              title: 'Hétköznapi rutin (Hétfő–Péntek)',
+              warmup: '5 perc reggeli átmozgatás és nyújtás ébredés után',
+              main: 'Napi 10 000–12 000 lépés (2–3 részletben, RPE 5–6) + kalóriadeficit (-300–500 kcal)',
+              cond: 'Főétkezések után 10–15 perc könnyű séta a vércukor- és emésztéstámogatásért',
+              recovery: '7.5–9 óra alvás, 2.5–3 L víz/nap, esti képernyőcsökkentés'
+            },
+            {
+              title: 'Hétvégi rutin (Szombat–Vasárnap)',
+              warmup: '5 perc reggeli átmozgatás',
+              main: 'Szabadtéri séta 60–90 perc (RPE 5–6) + magas fehérjetartalmú étkezések',
+              cond: 'Könnyű mobilitás / átmozgatás ülés helyett',
+              recovery: 'Pihenés, regeneráció és heti kalória-/súlyátlag ellenőrzése'
+            }
+          ],
+          management: 'Heti terhelés-menedzsment: 6–8 hetente 1 hét szintentartó kalória (diet break) a mentális frissességért.'
+        },
+        no_bulk: {
+          overview: 'Heti strukturált rutin (edzés nélkül) • Fókusz: enyhe kalóriatöbblet, rendszeres étkezés és napi mozgásegyensúly',
+          sessions: [
+            {
+              title: 'Hétköznapi rutin (Hétfő–Péntek)',
+              warmup: '5 perc reggeli átmozgatás',
+              main: 'Napi 8 000–10 000 lépés + enyhe kalóriatöbblet (+250–400 kcal) tápanyagdús ételekből',
+              cond: 'Óránként 2–3 perc átmozgatás/nyújtás a jó közérzetért',
+              recovery: '8 óra alvás, 2.5–3 L folyadék/nap, 4–5 kiegyensúlyozott étkezés'
+            },
+            {
+              title: 'Hétvégi rutin (Szombat–Vasárnap)',
+              warmup: '5 perc reggeli átmozgatás',
+              main: 'Kényelmes séta 45–60 perc + következetes napi rutinok',
+              cond: 'Csípő- és gerincmobilizáló nyújtás',
+              recovery: 'Teljes regeneráció és heti súly-/deréktrend ellenőrzése'
+            }
+          ],
+          management: 'Heti terhelés-menedzsment: 4 hetente többlet-finomhangolás a testsúlyváltozás üteme alapján.'
+        },
+        no_recomp: {
+          overview: 'Heti strukturált rutin (edzés nélkül) • Fókusz: súlytartó/enyhe deficit kalória, magas fehérje és következetes napi lépések',
+          sessions: [
+            {
+              title: 'Hétköznapi rutin (Hétfő–Péntek)',
+              warmup: '5 perc reggeli átmozgatás és csípő-/gerincnyitás',
+              main: 'Napi 9 000–11 000 lépés + magas fehérjebevitel minden főétkezésnél',
+              cond: 'Napi 10 perc mobilitás vagy étkezés utáni séta',
+              recovery: '8 óra alvás + 2.5–3 L víz/nap'
+            },
+            {
+              title: 'Hétvégi rutin (Szombat–Vasárnap)',
+              warmup: '5 perc reggeli átmozgatás',
+              main: 'Hosszabb, nyugodt séta 60 perc + stabil napi szokások',
+              cond: 'Teljes test átmozgató nyújtás',
+              recovery: 'Regeneráció és heti haladásértékelés (súly, derék, energiaszint)'
+            }
+          ],
+          management: 'Heti terhelés-menedzsment: 4 hetente értékeld újra a kalória- és fehérjebevitelt a heti átlagok alapján.'
+        }
+      };
+
+      return plansByMode[modeId] || plansByMode.football;
+    }
+
+    function buildQuests(modeId, pos) {
+      const m = MODES.find((x) => x.id === modeId) || MODES[0];
+      const posSuffix = pos ? ` (${pos})` : '';
+      return [
+        ...CORE_QUESTS.map((c) => ({ ...c, completed: false })),
+        ...(m.workouts || []).map((w) => ({
+          ...w,
+          title: `${w.title}${posSuffix}`,
+          completed: false,
+          isWorkout: true
+        }))
+      ];
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const d = JSON.parse(raw);
+          const modeId = d.modeId || 'football';
+          const pos = d.position || getDefaultPos(modeId);
+          return {
+            loggedIn: Boolean(d.loggedIn),
+            name: d.name || 'Sportoló',
+            tab: d.tab || 'routine',
+            lang: d.lang || 'hu',
+            gender: d.gender || 'male',
+            modeId,
+            position: pos,
+            xp: Number.isFinite(d.xp) ? d.xp : 0,
+            streak: Number.isFinite(d.streak) ? d.streak : 1,
+            isPro: Boolean(d.isPro),
+            weightKg: Number.isFinite(d.weightKg) ? d.weightKg : 80.5,
+            heightCm: Number.isFinite(d.heightCm) ? d.heightCm : 174,
+            activityFactor: Number.isFinite(d.activityFactor) ? d.activityFactor : 1.55,
+            age: 13,
+            quests: Array.isArray(d.quests) && d.quests.length ? d.quests : buildQuests(modeId, pos),
+            meals: Array.isArray(d.meals) ? d.meals : []
+          };
+        }
+      } catch (_) {}
+      return {
+        loggedIn: false, name: 'Sportoló', tab: 'routine', lang: 'hu',
+        gender: 'male', modeId: 'football', position: getDefaultPos('football'),
+        xp: 0, streak: 1, isPro: false, weightKg: 80.5, heightCm: 174,
+        activityFactor: 1.55, age: 13,
+        quests: buildQuests('football', getDefaultPos('football')), meals: []
+      };
+    }
+
+    let state = loadState();
+    let draftModeId = state.modeId;
+    let draftPos = state.position;
+
+    function save() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function levelOf(xp) { return Math.floor(xp / 150) + 1; }
+
+    function targetKcal() {
+      const bmr = 10 * state.weightKg + 6.25 * state.heightCm - 5 * state.age + (state.gender === 'male' ? 5 : -161);
+      return Math.round((bmr * state.activityFactor) / 10) * 10;
+    }
+
+    function popXp(amt, ev) {
+      const d = document.createElement('div');
+      d.className = 'xp-pop';
+      d.textContent = `+${amt} XP`;
+      d.style.left = `${ev?.clientX || window.innerWidth / 2}px`;
+      d.style.top = `${ev?.clientY || window.innerHeight / 2}px`;
+      document.body.appendChild(d);
+      setTimeout(() => d.remove(), 900);
+    }
+
+    function confetti() {
+      const cols = ['#38bdf8', '#10b981', '#f59e0b', '#a78bfa', '#f43f5e'];
+      for (let i = 0; i < 24; i++) {
+        const el = document.createElement('div');
+        el.className = 'conf';
+        el.style.left = `${Math.random() * 100}vw`;
+        el.style.background = cols[i % cols.length];
+        el.style.animationDelay = `${Math.random() * 0.25}s`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1750);
+      }
+    }
+
+    function openLoginModal() {
+      draftModeId = state.modeId;
+      draftPos = state.position || getDefaultPos(draftModeId);
+      document.getElementById('inpName').value = state.name || '';
+      document.getElementById('inpGender').value = state.gender;
+      document.getElementById('inpHeight').value = state.heightCm;
+      document.getElementById('inpWeight').value = state.weightKg;
+      document.getElementById('inpActivity').value = String(state.activityFactor);
+      renderModalSportAndPos();
+      document.getElementById('loginModal').classList.add('open');
+    }
+
+    function closeLoginModal() {
+      document.getElementById('loginModal').classList.remove('open');
+    }
+
+    function selectDraftMode(modeId) {
+      draftModeId = modeId;
+      draftPos = POSITION_SPORTS[modeId] ? POSITION_SPORTS[modeId].positions[0] : '';
+      renderModalSportAndPos();
+    }
+
+    function selectDraftPos(pos) {
+      draftPos = pos;
+      renderModalSportAndPos();
+    }
+
+    function renderModalSportAndPos() {
+      const mg = document.getElementById('modalModeGrid');
+      mg.innerHTML = '';
+      MODES.forEach((m) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `mode-item ${m.id === draftModeId ? 'active' : ''}`;
+        b.innerHTML = `<span>${m.icon}</span><span>${m.name}</span>`;
+        b.onclick = () => selectDraftMode(m.id);
+        mg.appendChild(b);
+      });
+
+      const posBox = document.getElementById('modalPosBox');
+      const posGrid = document.getElementById('modalPosGrid');
+      const cfg = POSITION_SPORTS[draftModeId];
+      if (cfg) {
+        posBox.classList.add('show');
+        document.getElementById('modalPosLabel').textContent = cfg.label;
+        posGrid.innerHTML = '';
+        cfg.positions.forEach((p) => {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = `pos-pill ${draftPos === p ? 'active' : ''}`;
+          pill.textContent = p;
+          pill.onclick = () => selectDraftPos(p);
+          posGrid.appendChild(pill);
+        });
+      } else {
+        posBox.classList.remove('show');
+        posGrid.innerHTML = '';
+      }
+    }
+
+    function submitLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById('inpName').value.trim() || 'Sportoló';
+      const gender = document.getElementById('inpGender').value;
+      const heightCm = Math.max(110, Math.min(240, parseFloat(document.getElementById('inpHeight').value) || 174));
+      const weightKg = Math.max(25, Math.min(250, parseFloat(document.getElementById('inpWeight').value) || 80.5));
+      const activityFactor = parseFloat(document.getElementById('inpActivity').value) || 1.55;
+      const pos = POSITION_SPORTS[draftModeId] ? (draftPos || getDefaultPos(draftModeId)) : '';
+
+      const custom = state.quests.filter((q) => q.custom);
+      state.loggedIn = true;
+      state.name = name;
+      state.gender = gender;
+      state.heightCm = heightCm;
+      state.weightKg = weightKg;
+      state.activityFactor = activityFactor;
+      state.modeId = draftModeId;
+      state.position = pos;
+      state.quests = [...buildQuests(draftModeId, pos), ...custom.map((c) => ({ ...c, completed: false }))];
+
+      save();
+      closeLoginModal();
+      render();
+    }
+
+    function setTab(t) { state.tab = t; save(); render(); }
+    function setLang(l) { state.lang = l; save(); render(); }
+    function setGender(g) { state.gender = g; save(); render(); }
+    function togglePro() { state.isPro = !state.isPro; save(); render(); }
+
+    function selectMode(modeId) {
+      const pos = POSITION_SPORTS[modeId] ? POSITION_SPORTS[modeId].positions[0] : '';
+      const custom = state.quests.filter((q) => q.custom);
+      state.modeId = modeId;
+      state.position = pos;
+      state.quests = [...buildQuests(modeId, pos), ...custom];
+      save();
+      render();
+    }
+
+    function selectMainPosition(pos) {
+      state.position = pos;
+      const custom = state.quests.filter((q) => q.custom);
+      state.quests = [...buildQuests(state.modeId, pos), ...custom];
+      save();
+      render();
+    }
+
+    function toggleQuest(id, ev) {
+      const prevL = levelOf(state.xp);
+      const q = state.quests.find((x) => x.id === id);
+      if (!q) return;
+      q.completed = !q.completed;
+      if (q.completed) {
+        state.xp += q.xp;
+        popXp(q.xp, ev);
+      } else {
+        state.xp = Math.max(0, state.xp - q.xp);
+      }
+      if (levelOf(state.xp) > prevL) confetti();
+      save();
+      render();
+    }
+
+    function delQuest(id) {
+      state.quests = state.quests.filter((x) => x.id !== id);
+      save();
+      render();
+    }
+
+    function newDay() {
+      state.streak += 1;
+      const custom = state.quests.filter((x) => x.custom);
+      state.quests = [...buildQuests(state.modeId, state.position), ...custom.map((c) => ({ ...c, completed: false }))];
+      save();
+      render();
+    }
+
+    function toggleAddForm() {
+      const f = document.getElementById('addQuestForm');
+      const open = f.style.display === 'none';
+      f.style.display = open ? 'grid' : 'none';
+      if (open) document.getElementById('qTitle').focus();
+    }
+
+    function addQuest(e) {
+      e.preventDefault();
+      const titleEl = document.getElementById('qTitle');
+      const xpEl = document.getElementById('qXp');
+      const tagEl = document.getElementById('qTag');
+      const title = titleEl.value.trim();
+      if (!title) return;
+      const xp = Math.max(5, Math.min(500, parseInt(xpEl.value, 10) || 25));
+      const tag = tagEl.value;
+      state.quests.push({
+        id: `q-${Date.now()}`, title, xp, tag,
+        isWorkout: tag === 'Edzés', custom: true, completed: false
+      });
+      titleEl.value = '';
+      xpEl.value = '25';
+      save();
+      render();
+    }
+
+    function mountFoods() {
+      const sel = document.getElementById('foodSelect');
+      if (sel.options.length === FOODS.length) return;
+      FOODS.forEach((f) => {
+        const opt = document.createElement('option');
+        opt.value = f.id;
+        opt.textContent = f.name;
+        sel.appendChild(opt);
+      });
+    }
+
+    function calcMeal(food, grams) {
+      const r = Math.max(0, grams) / 100;
+      return {
+        kcal: Math.round(food.kcal * r),
+        p: +(food.p * r).toFixed(1),
+        f: +(food.f * r).toFixed(1),
+        c: +(food.c * r).toFixed(1)
+      };
+    }
+
+    function previewFood() {
+      const food = FOODS.find((x) => x.id === document.getElementById('foodSelect').value) || FOODS[0];
+      const grams = parseFloat(document.getElementById('foodGrams').value) || 0;
+      const m = calcMeal(food, grams);
+      document.getElementById('foodPreview').textContent =
+        `${food.name} (${grams} g) → ${m.kcal} kcal | Fehérje: ${m.p} g | Zsír: ${m.f} g | Szénhidrát: ${m.c} g`;
+    }
+
+    function logMeal() {
+      const food = FOODS.find((x) => x.id === document.getElementById('foodSelect').value) || FOODS[0];
+      const grams = Math.max(1, parseFloat(document.getElementById('foodGrams').value) || 100);
+      const m = calcMeal(food, grams);
+      state.meals.unshift({ id: `m-${Date.now()}`, name: food.name, grams, ...m });
+      save();
+      renderMeals();
+    }
+
+    function delMeal(id) {
+      state.meals = state.meals.filter((x) => x.id !== id);
+      save();
+      renderMeals();
+    }
+
+    function renderMeals() {
+      const tot = state.meals.reduce(
+        (a, x) => { a.kcal += x.kcal; a.p += x.p; a.f += x.f; a.c += x.c; return a; },
+        { kcal: 0, p: 0, f: 0, c: 0 }
+      );
+      document.getElementById('mKcal').textContent = `${tot.kcal} kcal`;
+      document.getElementById('mProt').textContent = `${tot.p.toFixed(1)} g`;
+      document.getElementById('mFat').textContent = `${tot.f.toFixed(1)} g`;
+      document.getElementById('mCarb').textContent = `${tot.c.toFixed(1)} g`;
+
+      const list = document.getElementById('mealList');
+      list.innerHTML = '';
+      state.meals.forEach((m) => {
+        const row = document.createElement('div');
+        row.className = 'meal-row';
+        row.innerHTML = `
+          <div><strong>${m.name}</strong> (${m.grams} g) — <span style="color:var(--sky);font-weight:700">${m.kcal} kcal</span>, F: ${m.p}g, Zs: ${m.f}g, Sz: ${m.c}g</div>
+          <button type="button" class="del-btn" onclick="delMeal('${m.id}')" title="Törlés">🗑</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function render() {
+      const L = LANGS[state.lang] || LANGS.hu;
+      const mode = MODES.find((m) => m.id === state.modeId) || MODES[0];
+      const lvl = levelOf(state.xp);
+      const remXp = state.xp % 150;
+      const kcal = targetKcal();
+      const posText = POSITION_SPORTS[state.modeId] && state.position ? ` • ${state.position}` : '';
+      const actLabel = ACTIVITY_LABELS[state.activityFactor] || `${state.activityFactor}x`;
+
+      ['routine', 'plan', 'nutrition'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('active', state.tab === t);
+        document.getElementById(`bnav-${t}`).classList.toggle('active', state.tab === t);
+        document.getElementById(`pane-${t}`).classList.toggle('active', state.tab === t);
+      });
+
+      document.getElementById('g-male').classList.toggle('active', state.gender === 'male');
+      document.getElementById('g-female').classList.toggle('active', state.gender === 'female');
+      ['hu', 'de', 'en'].forEach((l) => document.getElementById(`l-${l}`).classList.toggle('active', state.lang === l));
+
+      document.getElementById('btnOpenLogin').textContent = `👤 ${state.name || 'Bejelentkezés / Profil'}`;
+      document.getElementById('userGreeting').textContent = `Szia, ${state.name || 'Sportoló'}!`;
+      document.getElementById('userSummaryLine').textContent =
+        `${state.gender === 'male' ? 'Férfi' : 'Nő'} • ${state.heightCm} cm • ${state.weightKg} kg • ${actLabel} • ${mode.icon} ${mode.name}${posText}`;
+
+      const proBtn = document.getElementById('proBtn');
+      proBtn.classList.toggle('active', state.isPro);
+      proBtn.textContent = state.isPro ? 'PRO aktív (499 Ft/hó)' : 'PRO: 499 Ft/hó';
+
+      document.getElementById('t-sub').textContent = L.sub;
+      document.getElementById('t-lblLevel').textContent = L.lblLevel;
+      document.getElementById('t-lblXp').textContent = L.lblXp;
+      document.getElementById('t-lblStreak').textContent = L.lblStreak;
+      document.getElementById('t-lblKcal').textContent = L.lblKcal;
+      document.getElementById('t-tabRoutine').textContent = L.tabRoutine;
+      document.getElementById('t-tabPlan').textContent = L.tabPlan;
+      document.getElementById('t-tabNutrition').textContent = L.tabNutrition;
+      document.getElementById('t-modeTitle').textContent = L.modeTitle;
+      document.getElementById('t-modeSub').textContent = L.modeSub;
+      document.getElementById('t-routineTitle').textContent = L.routineTitle;
+      document.getElementById('t-routineSub').textContent = L.routineSub;
+      document.getElementById('btnNewDay').textContent = L.newDay;
+      document.getElementById('btnToggleAdd').textContent = L.addRoutine;
+      document.getElementById('qTitle').placeholder = L.addPh;
+      document.getElementById('btnSaveQuest').textContent = L.saveQuest;
+      document.getElementById('t-planTitle').textContent = L.planTitle;
+      document.getElementById('t-macroTitle').textContent = L.macroTitle;
+      document.getElementById('t-macroSub').textContent = L.macroSub;
+
+      document.getElementById('kpiLevel').textContent = `${lvl}${L.lvlUnit}`;
+      document.getElementById('kpiXp').textContent = `${state.xp} XP`;
+      document.getElementById('kpiStreak').textContent = `${state.streak}${L.dayUnit}`;
+      document.getElementById('kpiKcal').textContent = `${kcal.toLocaleString('hu-HU')} kcal`;
+      document.getElementById('xpFill').style.width = `${(remXp / 150) * 100}%`;
+      document.getElementById('xpMeterText').textContent = `${remXp} / 150 XP`;
+
+      document.getElementById('activeModeChip').textContent = `${mode.icon} ${mode.name}${posText}`;
+      document.getElementById('planModeChip').textContent = `${mode.icon} ${mode.name}${posText}`;
+      document.getElementById('profileChip').textContent =
+        `${state.gender === 'male' ? 'Férfi' : 'Nő'} • ${state.weightKg} kg • ${state.heightCm} cm • ${state.activityFactor}x`;
+
+      const mg = document.getElementById('modeGrid');
+      mg.innerHTML = '';
+      MODES.forEach((m) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `mode-item ${m.id === state.modeId ? 'active' : ''}`;
+        b.innerHTML = `<span>${m.icon}</span><span>${m.name}</span>`;
+        b.onclick = () => selectMode(m.id);
+        mg.appendChild(b);
+      });
+
+      const mainPosBox = document.getElementById('mainPosBox');
+      const mainPosGrid = document.getElementById('mainPosGrid');
+      const posCfg = POSITION_SPORTS[state.modeId];
+      if (posCfg) {
+        mainPosBox.classList.add('show');
+        document.getElementById('mainPosLabel').textContent = posCfg.label;
+        mainPosGrid.innerHTML = '';
+        posCfg.positions.forEach((p) => {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = `pos-pill ${state.position === p ? 'active' : ''}`;
+          pill.textContent = p;
+          pill.onclick = () => selectMainPosition(p);
+          mainPosGrid.appendChild(pill);
+        });
+      } else {
+        mainPosBox.classList.remove('show');
+        mainPosGrid.innerHTML = '';
+      }
+
+      const ql = document.getElementById('questList');
+      ql.innerHTML = '';
+      state.quests.forEach((q) => {
+        const row = document.createElement('div');
+        row.className = `quest-row ${q.completed ? 'done' : ''}`;
+        row.innerHTML = `
+          <div class="quest-left">
+            <input type="checkbox" class="quest-box" ${q.completed ? 'checked' : ''} onchange="toggleQuest('${q.id}', event)" />
+            <div>
+              <div class="quest-name">${q.title}</div>
+              <div class="chip-row">
+                <span class="chip ${q.isWorkout ? 'c-workout' : 'c-routine'}">${q.tag}</span>
+                <span class="chip c-xp">+${q.xp} XP</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="del-btn" onclick="delQuest('${q.id}')" title="Törlés">🗑</button>
+        `;
+        ql.appendChild(row);
+      });
+
+      const pg = document.getElementById('planGrid');
+      pg.innerHTML = '';
+      const basePlan = state.position && POSITION_SPORTS[state.modeId]
+        ? [{ day: 'Kiválasztott poszt', text: `${mode.name} — ${state.position}` }, ...mode.plan]
+        : mode.plan;
+      const list = state.isPro
+        ? [...basePlan, { day: 'PRO bontás', text: 'Haladó regenerációs és terhelés-ciklikussági bontás' }]
+        : basePlan;
+      list.forEach((p) => {
+        const c = document.createElement('div');
+        c.className = 'plan-card';
+        c.innerHTML = `<div class="plan-day">${p.day}</div><div class="plan-text">${p.text}</div>`;
+        pg.appendChild(c);
+      });
+
+      const proExtra = document.getElementById('proPlanExtra');
+      proExtra.innerHTML = '';
+      if (state.isPro) {
+        const proData = getProComplexPlan(state.modeId, state.position);
+        const box = document.createElement('div');
+        box.className = 'pro-plan-box';
+        box.innerHTML = `
+          <div class="pro-plan-head">
+            <div class="pro-plan-title">⚡ PRO Részletes Edzésterv és Terhelésbontás</div>
+            <span class="chip c-xp">${mode.icon} ${mode.name}${posText}</span>
+          </div>
+          <div class="pro-session-line"><strong>Ciklusfókusz:</strong> ${proData.overview}</div>
+          <div class="pro-session-grid" id="proSessionGrid"></div>
+          <div class="pro-session-line"><strong>Terhelés- és regeneráció-menedzsment:</strong> ${proData.management}</div>
+        `;
+        proExtra.appendChild(box);
+
+        const sGrid = document.getElementById('proSessionGrid');
+        proData.sessions.forEach((s) => {
+          const card = document.createElement('div');
+          card.className = 'pro-session-card';
+          card.innerHTML = `
+            <div class="pro-session-title">${s.title}</div>
+            <div class="pro-session-line"><strong>Bemelegítés:</strong> ${s.warmup}</div>
+            <div class="pro-session-line"><strong>Fő edzésmunka:</strong> ${s.main}</div>
+            <div class="pro-session-line"><strong>Kondicionálás / kiegészítő:</strong> ${s.cond}</div>
+            <div class="pro-session-line"><strong>Levezetés / regeneráció:</strong> ${s.recovery}</div>
+          `;
+          sGrid.appendChild(card);
+        });
+      }
+
+      mountFoods();
+      previewFood();
+      renderMeals();
+    }
+
+    render();
+    if (!state.loggedIn) {
+      openLoginModal();
+    }
+  </script>
+</body>
+</html>
